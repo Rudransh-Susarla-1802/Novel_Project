@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceCraft — Text to Speech</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════════ -->
+  <header class="app-header" role="banner">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+          <rect x="0"  y="10" width="4" height="8"  rx="2"/>
+          <rect x="6"  y="5"  width="4" height="18" rx="2"/>
+          <rect x="12" y="0"  width="4" height="28" rx="2"/>
+          <rect x="18" y="5"  width="4" height="18" rx="2"/>
+          <rect x="24" y="10" width="4" height="8"  rx="2"/>
+          <rect x="30" y="13" width="4" height="2"  rx="1"/>
+        </svg>
+        <span class="brand-name">VoiceCraft</span>
+      </div>
+
+      <nav class="header-actions" aria-label="App controls">
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle light/dark theme" title="Toggle theme">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1"  x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22"  x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════
+       HERO WAVEFORM
+  ═══════════════════════════════════════════════════ -->
+  <div class="waveform-hero" aria-hidden="true" id="waveformHero"></div>
+
+  <!-- ═══════════════════════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════════════════════ -->
+  <main class="app-main" role="main">
+
+    <!-- ── Browser compatibility warning ── -->
+    <div id="compatWarning" class="compat-warning hidden" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Your browser does not support the Web Speech API. Please try Chrome, Edge, or Safari.
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         NOVEL SCRAPER PANEL  ← NEW
+    ══════════════════════════════════════════════ -->
+    <section class="panel scraper-panel" aria-labelledby="scraperHeading">
+      <div class="panel-header">
+        <div class="scraper-title-group">
+          <svg class="scraper-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <h2 id="scraperHeading" class="panel-title">Fetch Novel Chapters</h2>
+        </div>
+        <span class="scraper-badge">NovelArrow</span>
+      </div>
+
+      <div class="scraper-form">
+        <!-- URL field -->
+        <div class="form-field">
+          <label class="field-label" for="novelUrl">First Chapter URL</label>
+          <input
+            type="url"
+            id="novelUrl"
+            class="field-input"
+            placeholder="https://novelarrow.com/chapter/some-novel/chapter-1"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <!-- Chapters count + fetch button -->
+        <div class="scraper-row">
+          <div class="form-field scraper-count-field">
+            <label class="field-label" for="chapterCount">Chapters</label>
+            <input
+              type="number"
+              id="chapterCount"
+              class="field-input"
+              value="5"
+              min="1"
+              max="200"
+              step="1"
+              aria-label="Number of chapters to fetch"
+            />
+          </div>
+
+          <button id="fetchBtn" class="fetch-btn" aria-label="Fetch chapters and load into reader">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <span id="fetchBtnLabel">Fetch &amp; Load</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scraper progress log -->
+      <div id="scraperProgress" class="scraper-progress hidden" role="log" aria-live="polite" aria-label="Scraping progress">
+        <div class="scraper-log-header">
+          <span class="scraper-log-title">Progress</span>
+          <div class="scraper-mini-bar-wrap">
+            <div id="scraperBar" class="scraper-mini-bar" style="width:0%"></div>
+          </div>
+          <span id="scraperBarLabel" class="scraper-bar-label">0 / 0</span>
+        </div>
+        <ul id="scraperLog" class="scraper-log"></ul>
+      </div>
+
+      <!-- Scraper result actions -->
+      <div id="scraperResult" class="scraper-result hidden">
+        <button id="downloadScrapedBtn" class="text-btn scraper-dl-btn" aria-label="Download scraped text as .txt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download .txt
+        </button>
+        <button id="readNowBtn" class="fetch-btn scraper-read-btn" aria-label="Start reading fetched chapters">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Read Now
+        </button>
+      </div>
+    </section>
+
+    <!-- ── Status bar ── -->
+    <div id="statusBar" class="status-bar" role="status" aria-live="polite" aria-atomic="true">
+      <span id="statusIcon" class="status-dot status-idle" aria-hidden="true"></span>
+      <span id="statusText">Ready — paste text, upload a file, or fetch novel chapters above.</span>
+      <button id="resumeSessionBtn" class="text-btn hidden" aria-label="Resume last session">Resume Last Session</button>
+      <span id="estimatedTime" class="estimated-time" aria-label="Estimated reading time"></span>
+    </div>
+
+    <!-- ── Progress bar ── -->
+    <div id="progressSection" class="progress-section hidden">
+      <div class="progress-track">
+        <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+      </div>
+      <div class="progress-details">
+        <div class="progress-stat">
+          <span class="stat-label">Progress:</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-stat">
+          <span class="stat-label">Position:</span>
+          <span id="progressChars">0 / 0</span>
+        </div>
+        <div class="progress-stat">
+          <span class="stat-label">Chunk:</span>
+          <span id="progressChunk">0 / 0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+
+      <!-- ════════════════════════════════
+           LEFT COLUMN — Input
+      ════════════════════════════════ -->
+      <section class="panel input-panel" aria-labelledby="inputHeading">
+        <div class="panel-header">
+          <h2 id="inputHeading" class="panel-title">Text Input</h2>
+          <div class="input-actions">
+            <button id="clearBtn" class="text-btn" aria-label="Clear all text">Clear</button>
+            <button id="downloadBtn" class="text-btn" aria-label="Download text as .txt file">Download</button>
+          </div>
+        </div>
+
+        <div class="textarea-wrapper">
+          <label for="textInput" class="sr-only">Enter text to convert to speech</label>
+          <textarea
+            id="textInput"
+            class="text-input"
+            placeholder="Paste or type your text here…&#10;&#10;Or use the Fetch Novel Chapters panel above to scrape directly from NovelArrow.&#10;&#10;Keyboard shortcuts:&#10;  Ctrl + Enter → Play&#10;  Esc → Stop"
+            aria-describedby="charCountDesc"
+            spellcheck="true"
+            maxlength="5000000"
+          ></textarea>
+          <div id="charCountDesc" class="char-counter" aria-live="polite">
+            <span id="charCount">0</span>
+            <span class="char-sep">/</span>
+            <span class="char-max">5,000,000</span>
+            <span class="sr-only"> characters used</span>
+          </div>
+        </div>
+
+        <!-- File upload -->
+        <div class="upload-section" role="group" aria-labelledby="uploadLabel">
+          <p id="uploadLabel" class="upload-label-text">Or upload a <code>.txt</code> file (max 10 MB)</p>
+          <label class="upload-btn" for="fileInput" role="button" tabindex="0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Choose file
+            <input type="file" id="fileInput" accept=".txt,text/plain" class="sr-only" aria-label="Upload a .txt file" />
+          </label>
+          <span id="fileName" class="file-name">No file chosen</span>
+        </div>
+
+        <div id="validationMsg" class="validation-msg hidden" role="alert" aria-live="assertive"></div>
+      </section>
+
+      <!-- ════════════════════════════════
+           RIGHT COLUMN — Controls
+      ════════════════════════════════ -->
+      <aside class="panel controls-panel" aria-labelledby="controlsHeading">
+
+        <!-- Voice settings -->
+        <section aria-labelledby="voiceHeading">
+          <h2 id="voiceHeading" class="panel-title">Voice Settings</h2>
+
+          <div class="form-field">
+            <label class="field-label" for="voiceSelect">Voice</label>
+            <div class="select-wrapper">
+              <select id="voiceSelect" class="field-select" aria-label="Select a voice">
+                <option value="">Loading voices…</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <div class="field-label-row">
+              <label class="field-label" for="rateSlider">Speed</label>
+              <output id="rateValue" class="field-value" for="rateSlider">1.0×</output>
+            </div>
+            <input type="range" id="rateSlider" class="slider" min="0.5" max="2" step="0.1" value="1" aria-label="Speech rate" />
+            <div class="slider-track-labels" aria-hidden="true"><span>0.5×</span><span>2.0×</span></div>
+          </div>
+
+          <div class="form-field">
+            <div class="field-label-row">
+              <label class="field-label" for="pitchSlider">Pitch</label>
+              <output id="pitchValue" class="field-value" for="pitchSlider">1.0</output>
+            </div>
+            <input type="range" id="pitchSlider" class="slider" min="0" max="2" step="0.1" value="1" aria-label="Speech pitch" />
+            <div class="slider-track-labels" aria-hidden="true"><span>0</span><span>2</span></div>
+          </div>
+
+          <div class="form-field">
+            <div class="field-label-row">
+              <label class="field-label" for="volumeSlider">Volume</label>
+              <output id="volumeValue" class="field-value" for="volumeSlider">1.0</output>
+            </div>
+            <input type="range" id="volumeSlider" class="slider" min="0" max="1" step="0.05" value="1" aria-label="Speech volume" />
+            <div class="slider-track-labels" aria-hidden="true"><span>Mute</span><span>Max</span></div>
+          </div>
+        </section>
+
+        <!-- Playback controls -->
+        <section class="playback-section" aria-labelledby="playbackHeading">
+          <h2 id="playbackHeading" class="panel-title">Playback</h2>
+
+          <div class="playback-controls" role="group" aria-label="Playback controls">
+            <button id="playBtn" class="playback-btn playback-btn--primary" aria-label="Play (Ctrl+Enter)" title="Play (Ctrl+Enter)" disabled>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Play</span>
+            </button>
+
+            <button id="pauseBtn" class="playback-btn" aria-label="Pause" title="Pause" disabled>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              <span>Pause</span>
+            </button>
+
+            <button id="resumeBtn" class="playback-btn" aria-label="Resume" title="Resume" disabled>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Resume</span>
+            </button>
+
+            <button id="stopBtn" class="playback-btn playback-btn--stop" aria-label="Stop (Esc)" title="Stop (Esc)" disabled>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+              <span>Stop</span>
+            </button>
+          </div>
+
+          <p class="keyboard-hint" aria-label="Keyboard shortcuts">
+            <kbd>Ctrl</kbd>+<kbd>Enter</kbd> Play &nbsp;·&nbsp; <kbd>Esc</kbd> Stop
+          </p>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer" role="contentinfo">
+    <p>VoiceCraft uses your browser's built-in Web Speech API — no audio is sent to any server. Chapter text is fetched from NovelArrow via the local Node.js backend.</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
