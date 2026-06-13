@@ -8,12 +8,8 @@
   ],
   "routes": [
     {
-      "src": "/api/scrape",
-      "dest": "server.js"
-    },
-    {
       "src": "/(.*)",
-      "dest": "public/$1"
+      "dest": "server.js"
     }
   ]
 }
